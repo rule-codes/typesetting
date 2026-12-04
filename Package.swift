@@ -45,9 +45,9 @@ let package = Package(
             name: "Typesetting File",
             dependencies: [
                 .target(name: "Typesetting"),
-                .product(name: "File System", package: "file-system", condition: .when(traits: ["File"])),
+                .product(name: "File System", package: "file-system"),
                 .product(name: "ISO 14496-22", package: "iso-14496-22"),
-                .product(name: "Path", package: "path", condition: .when(traits: ["File"])),
+                .product(name: "Path", package: "path"),
             ]
         ),
         .testTarget(
