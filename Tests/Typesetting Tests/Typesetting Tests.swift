@@ -62,7 +62,7 @@ extension `Typesetting Tests` {
     /// Each subpath's points of a path of lines: its start and the end of every line.
     static func corners(_ path: Typesetting.Plane.Path) -> [[[Double]]] {
         path.subpaths.map { subpath in
-            [[subpath.startPoint[0], subpath.startPoint[1]]]
+            [[subpath.start[0], subpath.start[1]]]
                 + subpath.segments.compactMap { segment in
                     guard case .line(let line) = segment else { return nil }
                     return [line.end[0], line.end[1]]

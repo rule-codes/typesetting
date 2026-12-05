@@ -263,12 +263,12 @@ extension Typesetting.Text {
         var pieces: [(from: Typesetting.Plane.Point<2>, way: (x: Double, y: Double), start: Double)] = []
         var travelled = 0.0
         for subpath in flat.subpaths {
-            var points = [subpath.startPoint]
+            var points = [subpath.start]
             for segment in subpath.segments {
                 guard case .line(let line) = segment else { continue }
                 points.append(line.end)
             }
-            if subpath.isClosed { points.append(subpath.startPoint) }
+            if subpath.isClosed { points.append(subpath.start) }
             for (from, to) in zip(points, points.dropFirst()) {
                 let (x, y) = (to[0] - from[0], to[1] - from[1])
                 let length = (x * x + y * y).squareRoot()
