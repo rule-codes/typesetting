@@ -35,7 +35,7 @@ extension `Typesetting Tests` {
             let text = try Typesetting.Text("HHHH", font: Tests.typeset(), size: 10, tracking: 0.1)
             let center = Tests.at(100, 100)
             let start = Double.pi / 2
-            let circled = text.circled(center: center, radius: 50, start: Radian(start))
+            let circled = text.circled(center: center, radius: 50, start: Angle.Radian.Value(start))
             #expect(circled.count == 4)
             var angles: [Double] = []
             for (glyph, original) in zip(circled, text.glyphs) {
@@ -59,7 +59,7 @@ extension `Typesetting Tests` {
         func `Inside a circle the glyphs run counterclockwise with their tops toward the centre`() throws {
             let text = try Typesetting.Text("HH", font: Tests.typeset(), size: 10)
             let center = Tests.at(0, 0)
-            let circled = text.circled(center: center, radius: 40, start: Radian(-Double.pi / 2), side: .inside, anchor: .center, level: .cap(0.5))
+            let circled = text.circled(center: center, radius: 40, start: Angle.Radian.Value(-Double.pi / 2), side: .inside, anchor: .center, level: .cap(0.5))
             let frames = circled.map { Self.frame(of: $0, width: 6) }
             #expect(Tests.close(Double.atan2(frames[0].middle[1], frames[0].middle[0]), -Double.pi / 2 - 3.5 / 40))
             #expect(Tests.close(Double.atan2(frames[1].middle[1], frames[1].middle[0]), -Double.pi / 2 + 3.5 / 40))
@@ -74,7 +74,7 @@ extension `Typesetting Tests` {
         @Test
         func `A later line runs on a circle nearer the centre`() throws {
             let text = try Typesetting.Text("H\nH", font: Tests.typeset(), size: 10)
-            let circled = text.circled(center: Tests.at(0, 0), radius: 50, start: Radian(Double.pi / 2))
+            let circled = text.circled(center: Tests.at(0, 0), radius: 50, start: Angle.Radian.Value(Double.pi / 2))
             let reach = circled.map { glyph in (glyph.origin[0] * glyph.origin[0] + glyph.origin[1] * glyph.origin[1]).squareRoot() }
             #expect(reach[0] > reach[1])
             let middle = Self.frame(of: circled[1], width: 6).middle

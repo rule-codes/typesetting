@@ -36,7 +36,7 @@ extension Typesetting.Text {
         font: ISO.`14496`.`22`.FontFile,
         size: Double,
         measure: Double? = nil,
-        alignment: Horizontal.Alignment = .leading,
+        alignment: Direction::Direction.Horizontal.Alignment = .leading,
         leading: Double? = nil,
         tracking: Double = 0,
         figures: Typesetting.Figures = .proportional
@@ -134,7 +134,7 @@ extension Typesetting.Text {
         bytes: [Byte],
         size: Double,
         measure: Double? = nil,
-        alignment: Horizontal.Alignment = .leading,
+        alignment: Direction::Direction.Horizontal.Alignment = .leading,
         leading: Double? = nil,
         tracking: Double = 0,
         figures: Typesetting.Figures = .proportional
@@ -184,7 +184,7 @@ extension Typesetting.Text {
 
     /// The point on the first line's level at the left end, the middle or the right end of the measure: the
     /// point a text is put at or turned about.
-    public func point(at anchor: Horizontal.Alignment, level: Typesetting.Level = .baseline) -> Typesetting.Plane.Point<2> {
+    public func point(at anchor: Direction::Direction.Horizontal.Alignment, level: Typesetting.Level = .baseline) -> Typesetting.Plane.Point<2> {
         Typesetting.Plane.Point<2>([anchor.indent(of: 0, in: measure, direction: .leftToRight), level.height(in: metrics)])
     }
 
@@ -226,9 +226,9 @@ extension Typesetting.Text {
     public func circled(
         center: Typesetting.Plane.Point<2>,
         radius: Double,
-        start: Radian<Double>,
+        start: Angle.Radian.Value<Double>,
         side: Typesetting.Side = .outside,
-        anchor: Horizontal.Alignment = .leading,
+        anchor: Direction::Direction.Horizontal.Alignment = .leading,
         level: Typesetting.Level = .baseline
     ) -> [Typesetting.Glyph] {
         guard radius > 0, radius.isFinite else { return [] }
@@ -256,7 +256,7 @@ extension Typesetting.Text {
     public func along(
         _ path: Typesetting.Plane.Path,
         tolerance: Typesetting.Plane.Length,
-        anchor: Horizontal.Alignment = .leading,
+        anchor: Direction::Direction.Horizontal.Alignment = .leading,
         level: Typesetting.Level = .baseline
     ) throws(Typesetting.Plane.Path.Error) -> [Typesetting.Glyph] {
         let flat = try path.flattened(tolerance: tolerance)
