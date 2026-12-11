@@ -1,25 +1,18 @@
 extension Typesetting {
-    /// A height of a line, measured up from its baseline by the font's metrics: the line a text is put at.
-    public enum Level: Sendable, Hashable {
-        /// The baseline itself.
+    @frozen public enum Level: Sendable, Hashable {
         case baseline
 
-        /// The font's ascent above the baseline.
         case ascent
 
-        /// The font's descent below the baseline.
         case descent
 
-        /// A share of the cap height: 1 is the top of the capitals, ½ their middle.
         case cap(Double)
 
-        /// A share of the x-height: 1 is the top of the lowercase, ½ its middle.
         case ex(Double)
     }
 }
 
 extension Typesetting.Level {
-    /// How far the level stands above the baseline, by a font's metrics: below it for the descent.
     public func height(in metrics: Typesetting.Metrics) -> Double {
         switch self {
         case .baseline: 0

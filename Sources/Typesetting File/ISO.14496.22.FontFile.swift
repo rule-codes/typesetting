@@ -5,7 +5,6 @@
     public import Typesetting
 
     extension ISO.`14496`.`22`.FontFile {
-        /// The font in the file at `path`, read whole.
         public init(reading path: Path) throws(Typesetting.File.Error) {
             let bytes: [Byte]
             do throws(File_System::File.System.Read.Full.Error) {
@@ -20,7 +19,6 @@
             }
         }
 
-        /// The font in the file at the path `text` spells, read whole.
         public init(reading text: Swift.String) throws(Typesetting.File.Error) {
             let path: Path
             do throws(Path.Error) {

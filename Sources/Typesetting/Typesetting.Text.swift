@@ -9,28 +9,18 @@ import Numeric
 import Vector
 
 extension Typesetting {
-    /// A string set in a font at a size: lines of glyphs, each glyph an outline at a place.
-    public struct Text: Sendable, Hashable {
-        /// The lines, top to bottom.
+    @frozen public struct Text: Sendable, Hashable {
         public let lines: [Line]
 
-        /// The width the lines are aligned in.
         public let measure: Double
 
-        /// The font's metrics at the text's size.
         public let metrics: Metrics
 
-        /// The distance from one baseline down to the next.
         public let leading: Double
     }
 }
 
 extension Typesetting.Text {
-    /// Sets a string in a parsed font.
-    ///
-    /// `alignment` stands each line in the measure; text is set left to right, so `leading` is the left.
-    /// `tracking` is extra advance after every glyph, as a share of the size, so that it scales with the text;
-    /// `figures` sets the digits proportional, tabular or in cells with the characters among them.
     public init(
         _ string: String,
         font: ISO.`14496`.`22`.FontFile,
@@ -128,7 +118,6 @@ extension Typesetting.Text {
         self.leading = step
     }
 
-    /// Sets a string in the font a font file's bytes hold.
     public init(
         _ string: String,
         bytes: [Byte],
@@ -150,59 +139,40 @@ extension Typesetting.Text {
 }
 
 extension Typesetting.Text {
-    /// Every glyph, line after line, in the order of the string.
     public var glyphs: [Typesetting.Glyph] {
         lines.flatMap(\.glyphs)
     }
 
-    /// Every glyph's outline at its place, as one path.
     public var path: Typesetting.Plane.Path {
         Self.path(of: glyphs)
     }
 
-    /// Glyphs as one path: every glyph's path in order.
     public static func path(of glyphs: some Swift.Sequence<Typesetting.Glyph>) -> Typesetting.Plane.Path {
         Typesetting.Plane.Path(subpaths: glyphs.flatMap(\.path.subpaths))
     }
 
-    /// The box of the ink the text puts down: the bounding box of `path`, nil for a text that draws nothing, as
-    /// one of spaces.
     public var bounds: Typesetting.Plane.Rectangle? {
         path.boundingBox
     }
 
-    /// How far the font rises above a baseline at this size: the metrics' ascent.
     public var ascent: Double { metrics.ascent }
 
-    /// How far the font falls below a baseline at this size: the metrics' descent.
     public var descent: Double { metrics.descent }
 
-    /// The width of the widest line.
     public var width: Double {
         lines.reduce(0) { Swift.max($0, $1.width) }
     }
 
-    /// The point on the first line's level at the left end, the middle or the right end of the measure: the
-    /// point a text is put at or turned about.
     public func point(at anchor: Direction::Direction.Horizontal.Alignment, level: Typesetting.Level = .baseline) -> Typesetting.Plane.Point<2> {
         Typesetting.Plane.Point<2>([anchor.indent(of: 0, in: measure, direction: .leftToRight), level.height(in: metrics)])
     }
 
-    /// The size at which the widest line is as wide as a measure, and at most `maximum`.
-    ///
-    /// Every advance, kerning and tracking scales with the size, so the width does too, and the size is the
-    /// text's size times the measure over its width; set again at that size, the text's widest line is the
-    /// measure up to rounding. The lines are taken as they are set, so a text that breaks into lines at a
-    /// measure may break otherwise at the new size. A text with no width gives `maximum`.
     public func size(fitting measure: Double, maximum: Double = .infinity) -> Double {
         let width = width
         guard width > 0 else { return maximum }
         return Swift.min(metrics.size * measure / width, maximum)
     }
 
-    /// How many glyphs a string is set as: one for each Unicode scalar that is not a line break, counted as the
-    /// first bytes of its UTF-8, which is how `init(_:font:size:measure:alignment:leading:tracking:figures:)`
-    /// reads it. A string's glyphs are the next `length(of:)` glyphs of a text it is part of.
     public static func length(of string: String) -> Cardinal {
         Cardinal(
             string.utf8.reduce(into: UInt(0)) { count, byte in
@@ -213,16 +183,6 @@ extension Typesetting.Text {
 }
 
 extension Typesetting.Text {
-    /// The glyphs set along a circle, each turned to the circle's tangent and none bent.
-    ///
-    /// A glyph's place along the circle is the middle of its advance on its baseline, its distance along the
-    /// line from the left end, the middle or the right end of the measure as `anchor` says, taken as arc
-    /// length on the circle from the angle `start`, counterclockwise from x. `outside` runs clockwise, against
-    /// the angle, so the text reads across the top; `inside` runs with it and reads across the bottom. The
-    /// circle passes through the first line's `level`, so a later line runs on a circle that much nearer the
-    /// centre, or farther for `inside`, at the same angles. Each glyph is `transformed(by:)` the map that takes
-    /// its middle to its place, x to the way the text runs there and y to the way the glyph's top points. A
-    /// radius that is not positive and finite gives no glyphs.
     public func circled(
         center: Typesetting.Plane.Point<2>,
         radius: Double,
@@ -245,14 +205,6 @@ extension Typesetting.Text {
         }
     }
 
-    /// The glyphs set along a path by arc length, each turned to the path's direction and none bent.
-    ///
-    /// The path is flattened to within `tolerance`, its subpaths taken in order as one track and a closed
-    /// subpath with its closing line. A glyph's place is the middle of its advance on its baseline, its
-    /// distance along the line from the left end, the middle or the right end of the measure as `anchor`
-    /// says, taken as length along the track from its start; before the start and past the end the track goes
-    /// straight on. The track passes through the first line's `level`, and the glyphs' tops face the left of
-    /// the way the path runs, up for a path running toward x. A path with no length gives no glyphs.
     public func along(
         _ path: Typesetting.Plane.Path,
         tolerance: Typesetting.Plane.Length,
@@ -292,8 +244,6 @@ extension Typesetting.Text {
         }
     }
 
-    /// A glyph moved so that the middle of its advance on its baseline lies at a place, its x turned to a
-    /// direction of unit length and its y, its up, to that direction turned a quarter counterclockwise.
     static func turned(_ glyph: Typesetting.Glyph, to place: Typesetting.Plane.Point<2>, along way: (x: Double, y: Double)) -> Typesetting.Glyph {
         let middle = (x: glyph.origin[0] + glyph.advance / 2, y: glyph.origin[1])
         let map = Matrix<2, 3, Double>(rows: [
@@ -305,8 +255,6 @@ extension Typesetting.Text {
 }
 
 extension Typesetting.Text {
-    /// `string` set on one line at `size`, or 5% smaller at a time until it is no wider than `measure` or no larger
-    /// than `least`.
     public init(
         _ string: Swift.String,
         font: ISO.`14496`.`22`.FontFile,

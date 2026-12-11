@@ -21,8 +21,6 @@ extension `Typesetting Tests` {
     static let triangle: [Corner] = [(0, 0), (500, 0), (250, 700)]
     static let wedge: [Corner] = [(0, 700), (250, 0), (500, 700)]
 
-    /// Glyph 0 is a box, 1 is "A", 2 is "V", 3 is the space, 4 is "B" and 5 is U+0301. "A" and "V" kern both
-    /// ways, and "A" before the space.
     static func font(unitsPerEm: UInt16 = 1000) -> ISO.`14496`.`22`.FontFile {
         ISO.`14496`.`22`.FontFile(
             sketches: [
@@ -42,9 +40,6 @@ extension `Typesetting Tests` {
     static let zero: [Corner] = [(0, 0), (500, 0), (500, 700), (0, 700)]
     static let eight: [Corner] = [(0, 0), (450, 0), (450, 700), (0, 700)]
 
-    /// Glyph 0 is a box, 1 is "A", 2 is "V", 3 the space, 4 "H" (a box 700 high), 5 "x" (a box 500 high),
-    /// 6 "1" (advance 400), 7 "0" (advance 600) and 8 "8" (advance 550). The other digits are glyph 0, of
-    /// advance 500. "1" and "0" kern both ways, as do "A" and "V".
     static func typeset(os2: ISO.`14496`.`22`.OS2? = nil) -> ISO.`14496`.`22`.FontFile {
         ISO.`14496`.`22`.FontFile(
             sketches: [
@@ -59,7 +54,6 @@ extension `Typesetting Tests` {
         )
     }
 
-    /// Each subpath's points of a path of lines: its start and the end of every line.
     static func corners(_ path: Typesetting.Plane.Path) -> [[[Double]]] {
         path.subpaths.map { subpath in
             [[subpath.start[0], subpath.start[1]]]

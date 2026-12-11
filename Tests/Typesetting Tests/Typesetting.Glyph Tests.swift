@@ -8,8 +8,6 @@ extension `Typesetting Tests` {
     struct `Glyphs moved, on a circle and along a path` {
         typealias Tests = `Typesetting Tests`
 
-        /// The glyph's frame, read from its box outline: the middle of its advance on its baseline, the way its
-        /// baseline runs at unit length, and the corner at the top of its left side.
         static func frame(of glyph: Typesetting.Glyph, width: Double) -> (middle: [Double], way: [Double], top: [Double]) {
             let corners = Tests.corners(glyph.path)[0]
             let way = [(corners[1][0] - corners[0][0]) / width, (corners[1][1] - corners[0][1]) / width]
@@ -92,7 +90,7 @@ extension `Typesetting Tests` {
             }
             let before = try text.along(line, tolerance: 0.01, anchor: .trailing)
             #expect(Tests.close(before[2].origin[0] + before[2].advance, 20))
-            let circle = Typesetting.Plane.Path(Typesetting.Plane.Circle(center: Tests.at(0, 0), radius: 30))
+            let circle = Typesetting.Plane.Path(try Typesetting.Plane.Circle(center: Tests.at(0, 0), radius: 30))
             let round = try text.along(circle, tolerance: 0.000001)
             let exact = text.circled(center: Tests.at(0, 0), radius: 30, start: .zero, side: .inside)
             for (glyph, expected) in zip(round, exact) {
