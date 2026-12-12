@@ -90,7 +90,7 @@ extension `Typesetting Tests` {
             }
             let before = try text.along(line, tolerance: 0.01, anchor: .trailing)
             #expect(Tests.close(before[2].origin[0] + before[2].advance, 20))
-            let circle = Typesetting.Plane.Path(try Typesetting.Plane.Circle(center: Tests.at(0, 0), radius: 30))
+            let circle = Typesetting.Plane.Path(Typesetting.Plane.Circle(center: Tests.at(0, 0), radius: 30))
             let round = try text.along(circle, tolerance: 0.000001)
             let exact = text.circled(center: Tests.at(0, 0), radius: 30, start: .zero, side: .inside)
             for (glyph, expected) in zip(round, exact) {
