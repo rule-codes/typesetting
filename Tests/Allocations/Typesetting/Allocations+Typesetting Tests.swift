@@ -40,12 +40,10 @@
                 glyf: ISO.`14496`.`22`.GlyfTable(data: box.map(Byte.init(_:)), tableOffset: 0)
             )
         }()
-        // SAFETY: Set once from a font that subsets, and never mutated.
-        static let bytes = try! ISO.`14496`.`22`.FontSubsetter(fontFile: font).subset(characters: ["A", " "])
-        // SAFETY: Set once from a font that sets this text, and never mutated.
-        static let text = try! Typesetting.Text("AA A", font: font, size: 100)
-        static let metrics = text.metrics
-        static let glyph = text.glyphs[0]
+        static func text() throws(Typesetting.Error) -> Typesetting.Text {
+            try Typesetting.Text("AA A", font: font, size: 100)
+        }
+
         static let map = Matrix<2, 3, Double>(rows: [[0.6, -0.8, 12], [0.8, 0.6, -3]])
         static let line = Typesetting.Plane.Path.polyline(vertices: [.init([20, 50]), .init([60, 50]), .init([400, 50])])!
 
@@ -57,9 +55,10 @@
         }
 
         @Test
-        func `Typesetting.Level.height(in:)`() {
+        func `Typesetting.Level.height(in:)`() throws {
+            let metrics = try Self.text().metrics
             Self.record("Typesetting.Level.height(in:)", expected: 0) {
-                Benchmark.consume(Typesetting.Level.cap(0.5).height(in: Self.metrics))
+                Benchmark.consume(Typesetting.Level.cap(0.5).height(in: metrics))
             }
         }
 
@@ -75,11 +74,12 @@
         }
 
         @Test
-        func `Typesetting.Text.init(_:bytes:size:measure:alignment:leading:tracking:figures:)`() {
+        func `Typesetting.Text.init(_:bytes:size:measure:alignment:leading:tracking:figures:)`() throws {
+            let bytes = try ISO.`14496`.`22`.FontSubsetter(fontFile: Self.font).subset(characters: ["A", " "])
             Self.record("Typesetting.Text.init(_:bytes:size:measure:alignment:leading:tracking:figures:)", expected: 66) {
                 do throws(Typesetting.Error) {
                     Benchmark.consume(
-                        try Typesetting.Text("AA A", bytes: Self.bytes, size: 100, measure: 120, alignment: .center, leading: 120, tracking: 0, figures: .proportional)
+                        try Typesetting.Text("AA A", bytes: bytes, size: 100, measure: 120, alignment: .center, leading: 120, tracking: 0, figures: .proportional)
                     )
                 } catch {}
             }
@@ -93,74 +93,87 @@
         }
 
         @Test
-        func `Typesetting.Text.ascent`() {
-            Self.record("Typesetting.Text.ascent", expected: 0) { Benchmark.consume(Self.text.ascent) }
+        func `Typesetting.Text.ascent`() throws {
+            let text = try Self.text()
+            Self.record("Typesetting.Text.ascent", expected: 0) { Benchmark.consume(text.ascent) }
         }
 
         @Test
-        func `Typesetting.Text.descent`() {
-            Self.record("Typesetting.Text.descent", expected: 0) { Benchmark.consume(Self.text.descent) }
+        func `Typesetting.Text.descent`() throws {
+            let text = try Self.text()
+            Self.record("Typesetting.Text.descent", expected: 0) { Benchmark.consume(text.descent) }
         }
 
         @Test
-        func `Typesetting.Text.width`() {
-            Self.record("Typesetting.Text.width", expected: 0) { Benchmark.consume(Self.text.width) }
+        func `Typesetting.Text.width`() throws {
+            let text = try Self.text()
+            Self.record("Typesetting.Text.width", expected: 0) { Benchmark.consume(text.width) }
         }
 
         @Test
-        func `Typesetting.Text.glyphs`() {
-            Self.record("Typesetting.Text.glyphs", expected: 1) { Benchmark.consume(Self.text.glyphs) }
+        func `Typesetting.Text.glyphs`() throws {
+            let text = try Self.text()
+            Self.record("Typesetting.Text.glyphs", expected: 1) { Benchmark.consume(text.glyphs) }
         }
 
         @Test
-        func `Typesetting.Text.path`() {
-            Self.record("Typesetting.Text.path", expected: 10) { Benchmark.consume(Self.text.path) }
+        func `Typesetting.Text.path`() throws {
+            let text = try Self.text()
+            Self.record("Typesetting.Text.path", expected: 10) { Benchmark.consume(text.path) }
         }
 
         @Test
-        func `Typesetting.Text.path(of:)`() {
-            Self.record("Typesetting.Text.path(of:)", expected: 13) { Benchmark.consume(Typesetting.Text.path(of: Self.text.lines[0].glyphs)) }
+        func `Typesetting.Text.path(of:)`() throws {
+            let text = try Self.text()
+            Self.record("Typesetting.Text.path(of:)", expected: 13) { Benchmark.consume(Typesetting.Text.path(of: text.lines[0].glyphs)) }
         }
 
         @Test
-        func `Typesetting.Text.bounds`() {
-            Self.record("Typesetting.Text.bounds", expected: 10) { Benchmark.consume(Self.text.bounds) }
+        func `Typesetting.Text.bounds`() throws {
+            let text = try Self.text()
+            Self.record("Typesetting.Text.bounds", expected: 10) { Benchmark.consume(text.bounds) }
         }
 
         @Test
-        func `Typesetting.Text.point(at:level:)`() {
-            Self.record("Typesetting.Text.point(at:level:)", expected: 0) { Benchmark.consume(Self.text.point(at: .center, level: .ascent)) }
+        func `Typesetting.Text.point(at:level:)`() throws {
+            let text = try Self.text()
+            Self.record("Typesetting.Text.point(at:level:)", expected: 0) { Benchmark.consume(text.point(at: .center, level: .ascent)) }
         }
 
         @Test
-        func `Typesetting.Text.size(fitting:maximum:)`() {
-            Self.record("Typesetting.Text.size(fitting:maximum:)", expected: 0) { Benchmark.consume(Self.text.size(fitting: 100, maximum: 200)) }
+        func `Typesetting.Text.size(fitting:maximum:)`() throws {
+            let text = try Self.text()
+            Self.record("Typesetting.Text.size(fitting:maximum:)", expected: 0) { Benchmark.consume(text.size(fitting: 100, maximum: 200)) }
         }
 
         @Test
-        func `Typesetting.Text.circled(center:radius:start:side:anchor:level:)`() {
+        func `Typesetting.Text.circled(center:radius:start:side:anchor:level:)`() throws {
+            let text = try Self.text()
             Self.record("Typesetting.Text.circled(center:radius:start:side:anchor:level:)", expected: 8) {
                 Benchmark.consume(
-                    Self.text.circled(center: .init([0, 0]), radius: 50, start: Angle.Radian.Value(_unchecked: 0.5), side: .outside, anchor: .center, level: .baseline)
+                    text.circled(center: .init([0, 0]), radius: 50, start: Angle.Radian.Value(_unchecked: 0.5), side: .outside, anchor: .center, level: .baseline)
                 )
             }
         }
 
         @Test
-        func `Typesetting.Text.along(_:tolerance:anchor:level:)`() {
+        func `Typesetting.Text.along(_:tolerance:anchor:level:)`() throws {
+            let text = try Self.text()
             Self.record("Typesetting.Text.along(_:tolerance:anchor:level:)", expected: 17) {
-                do throws(Typesetting.Plane.Path.Error) { Benchmark.consume(try Self.text.along(Self.line, tolerance: 0.01, anchor: .leading, level: .baseline)) } catch {}
+                do throws(Typesetting.Plane.Path.Error) { Benchmark.consume(try text.along(Self.line, tolerance: 0.01, anchor: .leading, level: .baseline)) } catch {}
             }
         }
 
         @Test
-        func `Typesetting.Glyph.path`() {
-            Self.record("Typesetting.Glyph.path", expected: 2) { Benchmark.consume(Self.glyph.path) }
+        func `Typesetting.Glyph.path`() throws {
+            let glyph = try Self.text().glyphs[0]
+            Self.record("Typesetting.Glyph.path", expected: 2) { Benchmark.consume(glyph.path) }
         }
 
         @Test
-        func `Typesetting.Glyph.transformed(by:)`() {
-            Self.record("Typesetting.Glyph.transformed(by:)", expected: 2) { Benchmark.consume(Self.glyph.transformed(by: Self.map)) }
+        func `Typesetting.Glyph.transformed(by:)`() throws {
+            let glyph = try Self.text().glyphs[0]
+            Self.record("Typesetting.Glyph.transformed(by:)", expected: 2) { Benchmark.consume(glyph.transformed(by: Self.map)) }
         }
     }
 #endif

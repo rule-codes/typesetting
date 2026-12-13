@@ -5,7 +5,8 @@
     import Typesetting_File
 
     extension Allocations {
-        static let file: Swift.String = {
+        @Test
+        func `ISO.14496.22.FontFile.init(reading:)`() throws {
             let font = ISO.`14496`.`22`.FontFile(
                 data: [],
                 head: ISO.`14496`.`22`.HeadTable(unitsPerEm: 1000),
@@ -32,16 +33,10 @@
                 glyf: ISO.`14496`.`22`.GlyfTable(data: [], tableOffset: 0)
             )
             let path = NSTemporaryDirectory() + "typesetting-allocations.ttf"
-            // SAFETY: The font has loca and glyf tables, so it subsets.
-            let bytes = try! ISO.`14496`.`22`.FontSubsetter(fontFile: font).subset(characters: [" "])
+            let bytes = try ISO.`14496`.`22`.FontSubsetter(fontFile: font).subset(characters: [" "])
             FileManager.default.createFile(atPath: path, contents: Data(bytes.map(\.underlying)))
-            return path
-        }()
-
-        @Test
-        func `ISO.14496.22.FontFile.init(reading:)`() {
             Self.record("ISO.`14496`.`22`.FontFile.init(reading:)", expected: 35) {
-                do throws(Typesetting.File.Error) { Benchmark.consume(try ISO.`14496`.`22`.FontFile(reading: Self.file)) } catch {}
+                do throws(Typesetting.File.Error) { Benchmark.consume(try ISO.`14496`.`22`.FontFile(reading: path)) } catch {}
             }
         }
     }
