@@ -4,7 +4,7 @@ import Typesetting
 extension `Typesetting Tests` {
     @Suite
     struct `Words broken into lines` {
-        static func words(_ widths: [Double], gap: Double = 1) -> [Typesetting.Word<Double>] {
+        static func words(_ widths: [Double], gap: Double = 1) -> [Typesetting.Word] {
             widths.map { Typesetting.Word(width: $0, gap: gap) }
         }
 
@@ -27,12 +27,6 @@ extension `Typesetting Tests` {
         @Test
         func `A word wider than the measure has a line of its own`() {
             #expect(Typesetting.lines(of: Self.words([2, 30, 2]), within: 10) == [0..<1, 1..<2, 2..<3])
-        }
-
-        @Test
-        func `Quantized widths break the same way`() {
-            let words = [3, 3, 3].map { Typesetting.Word(width: $0, gap: 1) }
-            #expect(Typesetting.lines(of: words, within: 7) == [0..<2, 2..<3])
         }
     }
 }
