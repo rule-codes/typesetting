@@ -21,8 +21,8 @@ extension `Typesetting Tests` {
     static let triangle: [Corner] = [(0, 0), (500, 0), (250, 700)]
     static let wedge: [Corner] = [(0, 700), (250, 0), (500, 700)]
 
-    static func font(unitsPerEm: UInt16 = 1000) -> ISO.`14496`.`22`.FontFile {
-        ISO.`14496`.`22`.FontFile(
+    static func font(unitsPerEm: UInt16 = 1000) -> ISO.`1449622`.FontFile {
+        ISO.`1449622`.FontFile(
             sketches: [
                 .init(advance: 500, contours: [box]), .init(advance: 600, contours: [triangle]),
                 .init(advance: 600, contours: [wedge]), .init(advance: 300), .init(advance: 700, contours: [box, triangle]),
@@ -40,8 +40,8 @@ extension `Typesetting Tests` {
     static let zero: [Corner] = [(0, 0), (500, 0), (500, 700), (0, 700)]
     static let eight: [Corner] = [(0, 0), (450, 0), (450, 700), (0, 700)]
 
-    static func typeset(os2: ISO.`14496`.`22`.OS2? = nil) -> ISO.`14496`.`22`.FontFile {
-        ISO.`14496`.`22`.FontFile(
+    static func typeset(os2: ISO.`1449622`.OS2? = nil) -> ISO.`1449622`.FontFile {
+        ISO.`1449622`.FontFile(
             sketches: [
                 .init(advance: 500, contours: [box]), .init(advance: 600, contours: [triangle]),
                 .init(advance: 600, contours: [wedge]), .init(advance: 300), .init(advance: 700, contours: [capital]),

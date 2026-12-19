@@ -6,37 +6,37 @@
 
     extension Allocations {
         @Test
-        func `ISO.14496.22.FontFile.init(reading:)`() throws {
-            let font = ISO.`14496`.`22`.FontFile(
+        func `ISO.1449622.FontFile.init(reading:)`() throws {
+            let font = ISO.`1449622`.FontFile(
                 data: [],
-                head: ISO.`14496`.`22`.HeadTable(unitsPerEm: 1000),
-                hhea: ISO.`14496`.`22`.HheaTable(ascender: 800, descender: -200, lineGap: 100, advanceWidthMax: 500, numberOfHMetrics: 2),
-                hmtx: ISO.`14496`.`22`.HmtxTable(
+                head: ISO.`1449622`.HeadTable(unitsPerEm: 1000),
+                hhea: ISO.`1449622`.HheaTable(ascender: 800, descender: -200, lineGap: 100, advanceWidthMax: 500, numberOfHMetrics: 2),
+                hmtx: ISO.`1449622`.HmtxTable(
                     hMetrics: [
-                        ISO.`14496`.`22`.LongHorMetric(advanceWidth: 500, leftSideBearing: 0),
-                        ISO.`14496`.`22`.LongHorMetric(advanceWidth: 300, leftSideBearing: 0),
+                        ISO.`1449622`.LongHorMetric(advanceWidth: 500, leftSideBearing: 0),
+                        ISO.`1449622`.LongHorMetric(advanceWidth: 300, leftSideBearing: 0),
                     ],
                     leftSideBearings: [],
                     numberOfHMetrics: 2
                 ),
-                maxp: ISO.`14496`.`22`.MaxpTable(numGlyphs: 2),
-                cmap: ISO.`14496`.`22`.CmapTable(version: 0, encodingRecords: [], unicodeMapping: [0x20: 1]),
-                name: ISO.`14496`.`22`.NameTable(format: 0, nameRecords: [], strings: [:]),
-                post: ISO.`14496`.`22`.PostTable(
-                    version: ISO.`14496`.`22`.Fixed(integer: 3, fraction: 0),
+                maxp: ISO.`1449622`.MaxpTable(numGlyphs: 2),
+                cmap: ISO.`1449622`.CmapTable(version: 0, encodingRecords: [], unicodeMapping: [0x20: 1]),
+                name: ISO.`1449622`.NameTable(format: 0, nameRecords: [], strings: [:]),
+                post: ISO.`1449622`.PostTable(
+                    version: ISO.`1449622`.Fixed(integer: 3, fraction: 0),
                     italicAngle: 0,
                     underlinePosition: -100,
                     underlineThickness: 50,
                     isFixedPitch: false
                 ),
-                loca: ISO.`14496`.`22`.LocaTable(offsets: [0, 0, 0]),
-                glyf: ISO.`14496`.`22`.GlyfTable(data: [], tableOffset: 0)
+                loca: ISO.`1449622`.LocaTable(offsets: [0, 0, 0]),
+                glyf: ISO.`1449622`.GlyfTable(data: [], tableOffset: 0)
             )
             let path = NSTemporaryDirectory() + "typesetting-allocations.ttf"
-            let bytes = try ISO.`14496`.`22`.FontSubsetter(fontFile: font).subset(characters: [" "])
+            let bytes = try ISO.`1449622`.FontSubsetter(fontFile: font).subset(characters: [" "])
             FileManager.default.createFile(atPath: path, contents: Data(bytes.map(\.underlying)))
-            Self.record("ISO.`14496`.`22`.FontFile.init(reading:)", expected: 35) {
-                do throws(Typesetting.File.Error) { Benchmark.consume(try ISO.`14496`.`22`.FontFile(reading: path)) } catch {}
+            Self.record("ISO.`1449622`.FontFile.init(reading:)", expected: 35) {
+                do throws(Typesetting.File.Error) { Benchmark.consume(try ISO.`1449622`.FontFile(reading: path)) } catch {}
             }
         }
     }
