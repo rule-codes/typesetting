@@ -23,6 +23,14 @@ extension `Typesetting Tests` {
         }
 
         @Test
+        func `The typographic metrics are taken when the font asks for them, else hhea`() throws {
+            let asked = try Typesetting.Metrics(font: Tests.typeset(os2: Tests.typo(.useTypoMetrics)), size: 100)
+            #expect(asked.ascent == 90 && asked.descent == 30 && asked.gap == 5)
+            let unasked = try Typesetting.Metrics(font: Tests.typeset(os2: Tests.typo([])), size: 100)
+            #expect(unasked.ascent == 80 && unasked.descent == 20 && unasked.gap == 10)
+        }
+
+        @Test
         func `Without a height in the table, the capital H and the lowercase x are measured`() throws {
             let absent = try Typesetting.Metrics(font: Tests.typeset(), size: 10)
             #expect(absent.cap == 7)

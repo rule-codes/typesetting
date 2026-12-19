@@ -54,6 +54,49 @@ extension `Typesetting Tests` {
         )
     }
 
+    static func typo(_ selection: ISO.`1449622`.OS2.Selection) -> ISO.`1449622`.OS2 {
+        let base = ISO.`1449622`.OS2(version: 4)
+        return ISO.`1449622`.OS2(
+            version: 4,
+            xAvgCharWidth: 0,
+            usWeightClass: 400,
+            usWidthClass: 5,
+            fsType: .init(rawValue: 0),
+            ySubscriptXSize: 0,
+            ySubscriptYSize: 0,
+            ySubscriptXOffset: 0,
+            ySubscriptYOffset: 0,
+            ySuperscriptXSize: 0,
+            ySuperscriptYSize: 0,
+            ySuperscriptXOffset: 0,
+            ySuperscriptYOffset: 0,
+            yStrikeoutSize: 0,
+            yStrikeoutPosition: 0,
+            sFamilyClass: 0,
+            panose: base.panose,
+            ulUnicodeRange1: 0,
+            ulUnicodeRange2: 0,
+            ulUnicodeRange3: 0,
+            ulUnicodeRange4: 0,
+            achVendID: base.achVendID,
+            fsSelection: selection,
+            usFirstCharIndex: 0,
+            usLastCharIndex: 0,
+            sTypoAscender: 900,
+            sTypoDescender: -300,
+            sTypoLineGap: 50,
+            usWinAscent: 0,
+            usWinDescent: 0,
+            ulCodePageRange1: 0,
+            ulCodePageRange2: 0,
+            sxHeight: nil,
+            sCapHeight: nil,
+            usDefaultChar: 0,
+            usBreakChar: 0,
+            usMaxContext: 0
+        )
+    }
+
     static func corners(_ path: Typesetting.Plane.Path) -> [[[Double]]] {
         path.subpaths.map { subpath in
             [[subpath.start[0], subpath.start[1]]]
