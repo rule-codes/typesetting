@@ -1,7 +1,7 @@
 public import ISO_14496_22
 
 extension Typesetting {
-    @frozen public struct Metrics: Sendable, Hashable {
+    @frozen public struct Metrics: Hashable {
         public let size: Double
 
         public let ascent: Double
@@ -53,6 +53,12 @@ extension Typesetting.Metrics {
     }
 
     static func figure(of font: ISO.`1449622`.FontFile) -> UInt16 {
-        (0x30...0x39).map { (scalar: UInt32) in font.advanceWidth(for: font.glyphIndex(for: scalar) ?? 0) }.max() ?? 0
+        var widest: UInt16 = 0
+        for scalar: UInt32 in 0x30...0x39 {
+            var index: UInt16 = 0
+            if let found = font.glyphIndex(for: scalar) { index = found }
+            widest = Swift.max(widest, font.advanceWidth(for: index))
+        }
+        return widest
     }
 }

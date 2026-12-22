@@ -9,7 +9,7 @@ import Numeric
 import Vector
 
 extension Typesetting {
-    @frozen public struct Text: Sendable, Hashable {
+    @frozen public struct Text: Hashable {
         public let lines: [Line]
 
         public let measure: Double
@@ -102,13 +102,18 @@ extension Typesetting.Text {
             let indent = alignment.indent(of: run.width, in: within, direction: .leftToRight)
             let glyphs = run.range.map { position in
                 let index = run.indices[position]
+                var outline = Typesetting.Plane.Path(subpaths: [])
+                if let found = run.shares[position].flatMap({ centred[Cell(index: index, share: $0)] }) {
+                    outline = found
+                } else if let found = outlines[index] {
+                    outline = found
+                }
                 return Typesetting.Glyph(
                     scalar: run.scalars[position],
                     index: index,
                     origin: Typesetting.Plane.Point<2>([indent + run.starts[position] - run.starts[run.range.lowerBound], baseline]),
                     advance: run.widths[position],
-                    outline: (run.shares[position].map { centred[Cell(index: index, share: $0)] } ?? outlines[index])
-                        ?? Typesetting.Plane.Path(subpaths: [])
+                    outline: outline
                 )
             }
             return Typesetting.Line(glyphs: glyphs, baseline: baseline, width: run.width)

@@ -1,5 +1,5 @@
 extension Typesetting {
-    @frozen public struct Word: Sendable {
+    @frozen public struct Word {
         public let width: Double
 
         public let gap: Double
@@ -34,3 +34,6 @@ extension Typesetting {
         return lines
     }
 }
+
+extension Typesetting.Word: Swift.Equatable {}
+extension Typesetting.Word: Swift.Hashable {}

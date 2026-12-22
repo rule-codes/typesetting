@@ -1,7 +1,7 @@
 public import ISO_14496_22
 
 extension Typesetting {
-    @frozen public enum Error: Swift.Error, Sendable, Hashable {
+    @frozen public enum Error: Swift.Error, Hashable {
         case font(ISO.`1449622`.FontFile.ParsingError)
 
         case outline(ISO.`1449622`.Outline.Error)

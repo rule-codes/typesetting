@@ -2,7 +2,7 @@ public import Matrix
 import Vector
 
 extension Typesetting {
-    @frozen public struct Glyph: Sendable, Hashable {
+    @frozen public struct Glyph: Hashable {
         public let scalar: Unicode.Scalar
 
         public let index: UInt16

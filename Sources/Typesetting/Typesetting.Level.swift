@@ -1,5 +1,5 @@
 extension Typesetting {
-    @frozen public enum Level: Sendable, Hashable {
+    @frozen public enum Level: Hashable {
         case baseline
 
         case ascent

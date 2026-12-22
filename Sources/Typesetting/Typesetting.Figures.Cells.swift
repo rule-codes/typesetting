@@ -1,5 +1,5 @@
 extension Typesetting.Figures {
-    @frozen public struct Cells: Sendable, Hashable {
+    @frozen public struct Cells: Hashable {
         public var punctuation: Double?
         public var symbols: Double?
         public var spaces: Double?

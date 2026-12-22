@@ -1,5 +1,5 @@
 extension Typesetting {
-    @frozen public enum Figures: Sendable, Hashable {
+    @frozen public enum Figures: Hashable {
         case proportional
 
         case tabular

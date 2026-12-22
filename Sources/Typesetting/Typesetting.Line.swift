@@ -1,5 +1,5 @@
 extension Typesetting {
-    @frozen public struct Line: Sendable, Hashable {
+    @frozen public struct Line: Hashable {
         public let glyphs: [Glyph]
 
         public let baseline: Double
