@@ -55,7 +55,6 @@ let package = Package(
             dependencies: [
                 .target(name: "Typesetting"),
                 .target(name: "Typesetting File"),
-                .product(name: "Path", package: "path"),
                 .product(name: "ISO 14496-22 Test Support", package: "iso-14496-22"),
                 .product(name: "Numeric", package: "numeric"),
                 .product(name: "Vector", package: "vector"),
