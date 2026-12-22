@@ -35,7 +35,7 @@
             let path = NSTemporaryDirectory() + "typesetting-allocations.ttf"
             let bytes = try ISO.`1449622`.FontSubsetter(fontFile: font).subset(characters: [" "])
             FileManager.default.createFile(atPath: path, contents: Data(bytes.map(\.underlying)))
-            Self.record("ISO.`1449622`.FontFile.init(reading:)", expected: 35) {
+            Self.record("ISO.`1449622`.FontFile.init(reading: Swift.String)", expected: 27) {
                 do throws(Typesetting.File.Error) { Benchmark.consume(try ISO.`1449622`.FontFile(reading: path)) } catch {}
             }
         }
