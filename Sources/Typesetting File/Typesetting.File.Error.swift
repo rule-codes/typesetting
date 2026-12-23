@@ -5,7 +5,7 @@
     public import Typesetting
 
     extension Typesetting.File {
-        @frozen public enum Error: Swift.Error {
+        @frozen public enum Error: Swift.Error, Swift.Equatable {
             case path(Path.Error)
             case read(File_System::File.System.Read.Full.Error)
             case font(ISO.`1449622`.FontFile.ParsingError)
