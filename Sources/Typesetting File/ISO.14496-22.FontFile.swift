@@ -4,7 +4,7 @@
     public import Path
     public import Typesetting
 
-    extension ISO.`1449622`.FontFile {
+    extension ISO.`14496-22`.FontFile {
         public init(reading path: Path) throws(Typesetting.File.Error) {
             let bytes: [Byte]
             do throws(File_System::File.System.Read.Full.Error) {
