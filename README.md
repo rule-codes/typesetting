@@ -10,7 +10,7 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 
 - `.package(url: "https://github.com/rule-codes/typesetting", branch: "main")`
 - `.product(name: "Typesetting", package: "typesetting")`
-- `.product(name: "Typesetting File", package: "typesetting")`
+- `.product(name: "Typesetting File", package: "typesetting")`, which needs `traits: ["File"]` on the `.package` line
 
 ## Products
 
