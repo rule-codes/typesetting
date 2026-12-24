@@ -4,7 +4,7 @@
     import Typesetting
 
     extension Allocations {
-        static let font: ISO.`14496-22`.FontFile = {
+        static let font: ISO.`14496`.`22`.FontFile = {
             let box: [UInt8] = [
                 0, 1, 0, 0, 0, 0, 0, 0, 0, 0,
                 0, 3,
@@ -13,31 +13,31 @@
                 0, 0, 1, 144, 0, 0, 254, 112,
                 0, 0, 0, 0, 2, 188, 0, 0,
             ]
-            return ISO.`14496-22`.FontFile(
+            return ISO.`14496`.`22`.FontFile(
                 data: [],
-                head: ISO.`14496-22`.HeadTable(unitsPerEm: 1000),
-                hhea: ISO.`14496-22`.HheaTable(ascender: 800, descender: -200, lineGap: 100, advanceWidthMax: 500, numberOfHMetrics: 3),
-                hmtx: ISO.`14496-22`.HmtxTable(
+                head: ISO.`14496`.`22`.HeadTable(unitsPerEm: 1000),
+                hhea: ISO.`14496`.`22`.HheaTable(ascender: 800, descender: -200, lineGap: 100, advanceWidthMax: 500, numberOfHMetrics: 3),
+                hmtx: ISO.`14496`.`22`.HmtxTable(
                     hMetrics: [
-                        ISO.`14496-22`.LongHorMetric(advanceWidth: 500, leftSideBearing: 0),
-                        ISO.`14496-22`.LongHorMetric(advanceWidth: 500, leftSideBearing: 0),
-                        ISO.`14496-22`.LongHorMetric(advanceWidth: 300, leftSideBearing: 0),
+                        ISO.`14496`.`22`.LongHorMetric(advanceWidth: 500, leftSideBearing: 0),
+                        ISO.`14496`.`22`.LongHorMetric(advanceWidth: 500, leftSideBearing: 0),
+                        ISO.`14496`.`22`.LongHorMetric(advanceWidth: 300, leftSideBearing: 0),
                     ],
                     leftSideBearings: [],
                     numberOfHMetrics: 3
                 ),
-                maxp: ISO.`14496-22`.MaxpTable(numGlyphs: 3),
-                cmap: ISO.`14496-22`.CmapTable(version: 0, encodingRecords: [], unicodeMapping: [0x41: 1, 0x20: 2]),
-                name: ISO.`14496-22`.NameTable(format: 0, nameRecords: [], strings: [:]),
-                post: ISO.`14496-22`.PostTable(
-                    version: ISO.`14496-22`.Fixed(integer: 3, fraction: 0),
+                maxp: ISO.`14496`.`22`.MaxpTable(numGlyphs: 3),
+                cmap: ISO.`14496`.`22`.CmapTable(version: 0, encodingRecords: [], unicodeMapping: [0x41: 1, 0x20: 2]),
+                name: ISO.`14496`.`22`.NameTable(format: 0, nameRecords: [], strings: [:]),
+                post: ISO.`14496`.`22`.PostTable(
+                    version: ISO.`14496`.`22`.Fixed(integer: 3, fraction: 0),
                     italicAngle: 0,
                     underlinePosition: -100,
                     underlineThickness: 50,
                     isFixedPitch: false
                 ),
-                loca: ISO.`14496-22`.LocaTable(offsets: [0, 0, UInt32(box.count), UInt32(box.count)]),
-                glyf: ISO.`14496-22`.GlyfTable(data: box.map(Byte.init(_:)), tableOffset: 0)
+                loca: ISO.`14496`.`22`.LocaTable(offsets: [0, 0, UInt32(box.count), UInt32(box.count)]),
+                glyf: ISO.`14496`.`22`.GlyfTable(data: box.map(Byte.init(_:)), tableOffset: 0)
             )
         }()
         static func text() throws(Typesetting.Error) -> Typesetting.Text {
@@ -75,7 +75,7 @@
 
         @Test
         func `Typesetting.Text.init(_:bytes:size:measure:alignment:leading:tracking:figures:)`() throws {
-            let bytes = try ISO.`14496-22`.FontSubsetter(fontFile: Self.font).subset(characters: ["A", " "])
+            let bytes = try ISO.`14496`.`22`.FontSubsetter(fontFile: Self.font).subset(characters: ["A", " "])
             Self.record("Typesetting.Text.init(_:bytes:size:measure:alignment:leading:tracking:figures:)", expected: 66) {
                 do throws(Typesetting.Error) {
                     Benchmark.consume(

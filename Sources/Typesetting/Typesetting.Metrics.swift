@@ -21,14 +21,14 @@ extension Typesetting {
 }
 
 extension Typesetting.Metrics {
-    public init(font: ISO.`14496-22`.FontFile, size: Double) throws(Typesetting.Error) {
+    public init(font: ISO.`14496`.`22`.FontFile, size: Double) throws(Typesetting.Error) {
         guard size > 0, size.isFinite else { throw .size }
         guard font.unitsPerEm > 0 else { throw .units }
         let scale = size / Double(font.unitsPerEm)
         let vertical = Self.vertical(of: font)
         let ascent = Double(vertical.ascender)
         let measured: (cap: Int16?, ex: Int16?)
-        do throws(ISO.`14496-22`.Outline.Error) {
+        do throws(ISO.`14496`.`22`.Outline.Error) {
             measured = (try font.sCapHeight, try font.sxHeight)
         } catch {
             throw .outline(error)
@@ -45,14 +45,14 @@ extension Typesetting.Metrics {
         self.pitch = font.isMonospaced ? Double(font.advanceWidth(for: font.glyphIndex(for: 0x20) ?? 0)) * scale : nil
     }
 
-    static func vertical(of font: ISO.`14496-22`.FontFile) -> (ascender: Int16, descender: Int16, lineGap: Int16) {
+    static func vertical(of font: ISO.`14496`.`22`.FontFile) -> (ascender: Int16, descender: Int16, lineGap: Int16) {
         if let os2 = font.os2, os2.fsSelection.contains(.useTypoMetrics) {
             return (os2.sTypoAscender, os2.sTypoDescender, os2.sTypoLineGap)
         }
         return (font.ascender, font.descender, font.lineGap)
     }
 
-    static func figure(of font: ISO.`14496-22`.FontFile) -> UInt16 {
+    static func figure(of font: ISO.`14496`.`22`.FontFile) -> UInt16 {
         var widest: UInt16 = 0
         for scalar: UInt32 in 0x30...0x39 {
             var index: UInt16 = 0

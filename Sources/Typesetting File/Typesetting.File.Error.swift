@@ -8,7 +8,7 @@
         @frozen public enum Error: Swift.Error, Swift.Equatable {
             case path(Path.Error)
             case read(File_System::File.System.Read.Full.Error)
-            case font(ISO.`14496-22`.FontFile.ParsingError)
+            case font(ISO.`14496`.`22`.FontFile.ParsingError)
         }
     }
 #endif
