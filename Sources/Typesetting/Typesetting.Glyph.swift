@@ -1,4 +1,5 @@
 public import Matrix
+import Numeric
 import Vector
 
 extension Typesetting {
