@@ -2,6 +2,6 @@
     public import Typesetting
 
     extension Typesetting {
-        @frozen public enum File {}
+        public enum File {}
     }
 #endif

@@ -1,3 +1,3 @@
 extension Typesetting {
-    @frozen public enum Space {}
+    public enum Space {}
 }
