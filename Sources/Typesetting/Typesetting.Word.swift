@@ -30,7 +30,7 @@ extension Typesetting {
             }
             used += word.width + word.gap
         }
-        lines.append(start..<words.count)
+        lines.append(words.indices.dropFirst(start))
         return lines
     }
 }

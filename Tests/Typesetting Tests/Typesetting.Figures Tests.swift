@@ -95,6 +95,16 @@ extension `Typesetting Tests` {
         }
 
         @Test
+        func `A cell's share goes by what a code point is: a digit, punctuation, a symbol or a space`() {
+            let cells = Typesetting.Figures.Cells(punctuation: 0.5, symbols: 0.75, spaces: 0.25)
+            for digit in ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"] as [Unicode.Scalar] { #expect(cells.share(of: digit) == 1) }
+            for mark in ["_", "-", "(", "[", "{", ")", "]", "}", "«", "»", ",", ".", "/", ":"] as [Unicode.Scalar] { #expect(cells.share(of: mark) == 0.5) }
+            for symbol in ["+", "<", "€", "$", "^", "©"] as [Unicode.Scalar] { #expect(cells.share(of: symbol) == 0.75) }
+            for space in [" ", "\u{A0}", "\u{2003}"] as [Unicode.Scalar] { #expect(cells.share(of: space) == 0.25) }
+            for other in ["A", "é", "٣", "½", "\n"] as [Unicode.Scalar] { #expect(cells.share(of: other) == nil) }
+        }
+
+        @Test
         func `The size fitting a measure sets the widest line to that measure`() throws {
             let font = Tests.typeset()
             let cases: [(string: String, tracking: Double, figures: Typesetting.Figures)] = [

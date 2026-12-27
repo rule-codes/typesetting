@@ -43,7 +43,7 @@ extension Typesetting.Text {
         let sized = Matrix<2, 3, Double>(rows: [[scale, 0, 0], [0, scale, 0]])
         var outlines: [UInt16: Typesetting.Plane.Path] = [:]
         var centred: [Cell: Typesetting.Plane.Path] = [:]
-        var runs: [Run] = []
+        var lines: [ArraySlice<Mark>] = []
         var text: [Unicode.Scalar] = []
         var bytes = string.utf8.makeIterator()
         var decoder = UTF8()
@@ -51,72 +51,87 @@ extension Typesetting.Text {
             text.append(scalar)
         }
         for paragraph in text.split(separator: "\n", omittingEmptySubsequences: false) {
-            let scalars = Array(paragraph)
-            let indices = scalars.map { font.glyphIndex(for: $0.value) ?? 0 }
-            let shares = scalars.map { figures.share(of: $0) }
-            for index in indices where outlines[index] == nil {
-                do throws(ISO.`14496`.`22`.Outline.Error) {
-                    outlines[index] = try font.outline(for: index).transformed(by: sized, to: Typesetting.Space.self)
-                } catch {
-                    throw .outline(error)
-                }
-            }
-            for (index, share) in zip(indices, shares) {
-                guard let share, centred[Cell(index: index, share: share)] == nil else { continue }
-                let shift = (Double(figure) * share - Double(font.advanceWidth(for: index))) / 2 * scale
-                centred[Cell(index: index, share: share)] = outlines[index]?.transformed(by: .translation(Vector([shift, 0])))
-            }
-            let units = zip(indices, shares).map { index, share in share.map { Double(figure) * $0 } ?? Double(font.advanceWidth(for: index)) }
-            var starts: [Double] = [0]
-            for position in indices.indices {
-                var advance = units[position]
-                if position + 1 < indices.count, shares[position] == nil, shares[position + 1] == nil {
-                    do throws(ISO.`14496`.`22`.FontFile.ParsingError) {
-                        advance += try font.kerning(left: indices[position], right: indices[position + 1]).underlying
+            var marks: [Mark] = []
+            marks.reserveCapacity(paragraph.count)
+            var pen = 0.0
+            var previous: (index: UInt16, share: Double?, units: Double)?
+            for scalar in paragraph {
+                let index = font.glyphIndex(for: scalar.value) ?? 0
+                let natural = Double(font.advanceWidth(for: index))
+                var units = natural
+                var outline: Typesetting.Plane.Path
+                if let found = outlines[index] {
+                    outline = found
+                } else {
+                    do throws(ISO.`14496`.`22`.Outline.Error) {
+                        outline = try font.outline(for: index).transformed(by: sized, to: Typesetting.Space.self)
                     } catch {
-                        throw .font(error)
+                        throw .outline(error)
+                    }
+                    outlines[index] = outline
+                }
+                let share = figures.share(of: scalar)
+                if let share {
+                    units = Double(figure) * share
+                    let cell = Cell(index: index, share: share)
+                    if let found = centred[cell] {
+                        outline = found
+                    } else {
+                        outline = outline.transformed(by: .translation(Vector([(units - natural) / 2 * scale, 0])))
+                        centred[cell] = outline
                     }
                 }
-                starts.append(starts[position] + advance * scale + tracked)
+                if let previous {
+                    var advance = previous.units
+                    if previous.share == nil, share == nil {
+                        do throws(ISO.`14496`.`22`.FontFile.ParsingError) {
+                            advance += try font.kerning(left: previous.index, right: index).underlying
+                        } catch {
+                            throw .font(error)
+                        }
+                    }
+                    pen = pen + advance * scale + tracked
+                }
+                marks.append(Mark(scalar: scalar, index: index, outline: outline, start: pen, width: units * scale))
+                previous = (index, share, units)
             }
-            let widths = units.map { $0 * scale }
-            let blank = scalars.map { $0 == " " }
             var start = 0
-            var opportunity: Int?
             if let measure {
-                for position in indices.indices where !blank[position] {
-                    if position > start, blank[position - 1] { opportunity = position }
-                    if let cut = opportunity, starts[position] - starts[start] + widths[position] > measure {
-                        runs.append(Run(scalars: scalars, indices: indices, shares: shares, starts: starts, widths: widths, blank: blank, range: start..<cut))
-                        start = cut
-                        opportunity = nil
+                var origin = 0.0
+                var opportunity: (position: Int, origin: Double)?
+                var blank = false
+                for (position, mark) in zip(marks.indices, marks) {
+                    if !mark.blank {
+                        if blank { opportunity = (position, mark.start) }
+                        if let cut = opportunity, mark.start - origin + mark.width > measure {
+                            lines.append(marks.prefix(cut.position).dropFirst(start))
+                            start = cut.position
+                            origin = cut.origin
+                            opportunity = nil
+                        }
                     }
+                    blank = mark.blank
                 }
             }
-            runs.append(Run(scalars: scalars, indices: indices, shares: shares, starts: starts, widths: widths, blank: blank, range: start..<indices.count))
+            lines.append(marks.dropFirst(start))
         }
-        let widest = runs.reduce(0) { Swift.max($0, $1.width) }
-        let within = measure ?? widest
-        self.lines = runs.enumerated().map { number, run in
+        let widths = lines.map(Mark.width(of:))
+        let within = measure ?? widths.reduce(0) { Swift.max($0, $1) }
+        self.lines = zip(lines, widths).enumerated().map { number, line in
+            let (marks, width) = line
             let baseline = 0 - Double(number) * step
-            let indent = alignment.indent(of: run.width, in: within, direction: .leftToRight)
-            let glyphs = run.range.map { position in
-                let index = run.indices[position]
-                var outline = Typesetting.Plane.Path(subpaths: [])
-                if let found = run.shares[position].flatMap({ centred[Cell(index: index, share: $0)] }) {
-                    outline = found
-                } else if let found = outlines[index] {
-                    outline = found
-                }
-                return Typesetting.Glyph(
-                    scalar: run.scalars[position],
-                    index: index,
-                    origin: Typesetting.Plane.Point<2>([indent + run.starts[position] - run.starts[run.range.lowerBound], baseline]),
-                    advance: run.widths[position],
-                    outline: outline
+            let indent = alignment.indent(of: width, in: within, direction: .leftToRight)
+            let origin = marks.first?.start ?? 0
+            let glyphs = marks.map { mark in
+                Typesetting.Glyph(
+                    scalar: mark.scalar,
+                    index: mark.index,
+                    origin: Typesetting.Plane.Point<2>([indent + mark.start - origin, baseline]),
+                    advance: mark.width,
+                    outline: mark.outline
                 )
             }
-            return Typesetting.Line(glyphs: glyphs, baseline: baseline, width: run.width)
+            return Typesetting.Line(glyphs: glyphs, baseline: baseline, width: width)
         }
         self.measure = within
         self.metrics = metrics
@@ -181,7 +196,7 @@ extension Typesetting.Text {
     public static func length(of string: String) -> Cardinal {
         Cardinal(
             string.utf8.reduce(into: UInt(0)) { count, byte in
-                if byte & 0xc0 != 0x80, byte != 0x0a { count += 1 }
+                if byte & 0xc0 != 0x80, byte != 0x0a { count &+= 1 }
             }
         )
     }
@@ -221,10 +236,7 @@ extension Typesetting.Text {
         var travelled = 0.0
         for subpath in flat.subpaths {
             var points = [subpath.start]
-            for segment in subpath.segments {
-                guard case .line(let line) = segment else { continue }
-                points.append(line.end)
-            }
+            points.append(contentsOf: subpath.segments.lazy.compactMap { $0.end })
             if subpath.isClosed { points.append(subpath.start) }
             for (from, to) in zip(points, points.dropFirst()) {
                 let (x, y) = (to[0] - from[0], to[1] - from[1])
@@ -270,7 +282,9 @@ extension Typesetting.Text {
         var size = size
         var text = try Self(string, font: font, size: size)
         while text.width > measure, size > least {
-            size *= 0.95
+            let smaller = size * 0.95
+            guard smaller < size else { break }
+            size = smaller
             text = try Self(string, font: font, size: size)
         }
         self = text

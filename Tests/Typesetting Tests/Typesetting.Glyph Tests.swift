@@ -99,5 +99,25 @@ extension `Typesetting Tests` {
             }
             #expect(try text.along(Typesetting.Plane.Path(subpaths: []), tolerance: 0.1).isEmpty)
         }
+
+        @Test
+        func `Along a closed path the glyphs go on over the side that closes it`() throws {
+            let text = try Typesetting.Text("HHH", font: Tests.typeset(), size: 10)
+            let triangle = try #require(Typesetting.Plane.Path.polygon(vertices: [Tests.at(0, 0), Tests.at(7, 0), Tests.at(7, 7)]))
+            let along = try text.along(triangle, tolerance: 0.01)
+            let ways = along.map { Self.frame(of: $0, width: 6).way }
+            let half = 0.5.squareRoot()
+            #expect(zip(ways, [[1, 0], [0, 1], [-half, -half]]).allSatisfy { Tests.close(Tests.at($0[0], $0[1]), Tests.at($1[0], $1[1])) })
+        }
+
+        @Test
+        func `A path that stands still for a moment sets the glyphs as the path without the halt`() throws {
+            let text = try Typesetting.Text("HH\nH", font: Tests.typeset(), size: 10)
+            let straight = try #require(Typesetting.Plane.Path.polyline(vertices: [Tests.at(0, 0), Tests.at(5, 0), Tests.at(5, 50)]))
+            let halting = try #require(Typesetting.Plane.Path.polyline(vertices: [Tests.at(0, 0), Tests.at(5, 0), Tests.at(5, 0), Tests.at(5, 50)]))
+            #expect(try text.along(halting, tolerance: 0.01) == text.along(straight, tolerance: 0.01))
+            let later = try text.along(straight, tolerance: 0.01)[2]
+            #expect(Tests.close(Self.frame(of: later, width: 6).middle[1], -11))
+        }
     }
 }

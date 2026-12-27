@@ -201,6 +201,37 @@ extension `Typesetting Tests`.`A text is glyph outlines at places` {
             return
         }
     }
+
+    @Test
+    func `A font whose kerning table cannot be read fails with the font package's error, where a pair asks for it`() throws {
+        let sound = Tests.font()
+        let font = ISO.`14496`.`22`.FontFile(
+            data: sound.data,
+            head: sound.head,
+            hhea: sound.hhea,
+            hmtx: sound.hmtx,
+            maxp: sound.maxp,
+            cmap: sound.cmap,
+            name: sound.name,
+            post: sound.post,
+            loca: sound.loca,
+            glyf: sound.glyf,
+            kern: ISO.`14496`.`22`.Kern(data: [])
+        )
+        #expect(throws: Typesetting.Error.font(.invalidData("kern header too small"))) { try Typesetting.Text("AV", font: font, size: 10) }
+        #expect(try Typesetting.Text("A\nV", font: font, size: 10) == Typesetting.Text("A\nV", font: sound, size: 10))
+    }
+
+    @Test
+    func `A font given as bytes sets the text as the font those bytes hold, with every choice handed on`() throws {
+        let bytes = try ISO.`14496`.`22`.FontSubsetter(fontFile: Tests.typeset()).subset(characters: ["A", "H", "1", " "])
+        let font = try ISO.`14496`.`22`.FontFile(data: bytes)
+        let given = try Typesetting.Text("AH 1 H", bytes: bytes, size: 20, measure: 40, alignment: .trailing, leading: 30, tracking: 0.1, figures: .tabular)
+        #expect(given == (try Typesetting.Text("AH 1 H", font: font, size: 20, measure: 40, alignment: .trailing, leading: 30, tracking: 0.1, figures: .tabular)))
+        #expect(given.lines.count > 1)
+        #expect(given.leading == 30)
+        #expect(given.measure == 40)
+    }
 }
 
 extension `Typesetting Tests`.`A text is glyph outlines at places` {
@@ -211,5 +242,11 @@ extension `Typesetting Tests`.`A text is glyph outlines at places` {
         let fitted = try Typesetting.Text("AB", font: Tests.font(), size: 20, fitting: whole.width * 0.96, least: 1)
         #expect(fitted == (try Typesetting.Text("AB", font: Tests.font(), size: 19)))
         #expect(try Typesetting.Text("AB", font: Tests.font(), size: 20, fitting: 0, least: 20) == whole)
+    }
+    @Test
+    func `A text that no size makes narrow enough stops at the smallest size a number can hold`() throws {
+        let text = try Typesetting.Text("", font: Tests.font(), size: 20, fitting: -1, least: 0)
+        #expect(text.metrics.size > 0)
+        #expect(text.metrics.size * 0.95 == text.metrics.size)
     }
 }

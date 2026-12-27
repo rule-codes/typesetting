@@ -14,7 +14,7 @@ extension Typesetting.Figures {
 
 extension Typesetting.Figures.Cells {
     public func share(of scalar: Unicode.Scalar) -> Double? {
-        if ("0"..."9").contains(scalar) { return 1 }
+        if scalar >= "0", scalar <= "9" { return 1 }
         switch scalar.properties.generalCategory {
         case .connectorPunctuation, .dashPunctuation, .openPunctuation, .closePunctuation, .initialPunctuation,
             .finalPunctuation, .otherPunctuation:
