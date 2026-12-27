@@ -1,0 +1,30 @@
+[
+  {
+    "place": "Sources/Typesetting/Typesetting.Text.swift init precondition",
+    "digest": "93f546265b9dbaed-f006b1994e6991da",
+    "claim": "safe",
+    "reason": "cut.position is never negative: opportunity is written in one line of this initializer, `if blank { opportunity = (position, mark.start) }`, and position there comes from zip(marks.indices, marks), so it is a position of an array.",
+    "writer": 9611
+  },
+  {
+    "place": "Sources/Typesetting/Typesetting.Text.swift init precondition",
+    "digest": "2f8fd83011bf19c7-f006b1994e6991da",
+    "claim": "safe",
+    "reason": "start is never negative: it begins at `var start = 0` and is written only by `start = cut.position`, a position that `for (position, mark) in zip(marks.indices, marks)` gave.",
+    "writer": 9611
+  },
+  {
+    "place": "Sources/Typesetting/Typesetting.Text.swift init precondition",
+    "digest": "9a78b88b015d02f6-f006b1994e6991da",
+    "claim": "safe",
+    "reason": "start is never negative after the loop either: `var start = 0` and `start = cut.position` are its only writes, and cut.position is a position of marks.",
+    "writer": 9611
+  },
+  {
+    "place": "Sources/Typesetting/Typesetting.Word.swift lines precondition",
+    "digest": "d11871c70ddfd9f9-7a114019fabbce5b",
+    "claim": "safe",
+    "reason": "start is never negative: it begins at `var start = 0` and is written only by `start = position` inside `for position in words.indices`.",
+    "writer": 9611
+  }
+]
