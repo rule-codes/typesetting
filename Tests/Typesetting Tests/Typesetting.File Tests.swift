@@ -34,6 +34,7 @@
                 try File_System::File.System.Write.Atomic.write(bytes.span, to: path)
                 let font = try ISO.`14496`.`22`.FontFile(reading: path)
                 #expect(font.unitsPerEm == 2000)
+                #expect(try ISO.`14496`.`22`.FontFile(reading: path.string) == font)
                 #expect(font.advanceWidth(for: UInt32(0x41)) == 640)
                 #expect(try Typesetting.Text("A", font: font, size: 100) == Typesetting.Text("A", bytes: bytes, size: 100))
             }
