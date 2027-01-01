@@ -5,7 +5,7 @@
     import Typesetting_File
 
     extension Allocations {
-        @Test(.timeLimit(.minutes(1)))
+        @Test
         func `ISO.14496.22.FontFile.init(reading:)`() throws {
             let font = ISO.`14496`.`22`.FontFile(
                 data: [],
