@@ -160,7 +160,7 @@ extension Typesetting.Text {
 
 extension Typesetting.Text {
     public var glyphs: [Typesetting.Glyph] {
-        lines.flatMap(\.glyphs)
+        lines.flatMap { $0.glyphs }
     }
 
     public var path: Typesetting.Plane.Path {
@@ -168,7 +168,7 @@ extension Typesetting.Text {
     }
 
     public static func path(of glyphs: some Swift.Sequence<Typesetting.Glyph>) -> Typesetting.Plane.Path {
-        Typesetting.Plane.Path(subpaths: glyphs.flatMap(\.path.subpaths))
+        Typesetting.Plane.Path(subpaths: glyphs.flatMap { $0.path.subpaths })
     }
 
     public var bounds: Typesetting.Plane.Rectangle? {
